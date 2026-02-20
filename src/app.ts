@@ -3,6 +3,7 @@ import { config } from "dotenv";
 import { connectDB } from "./config/db.config";
 import { errorHandlerMiddleware } from "./middlewares/error-handler.middleware";
 import authRouter from "./routes/auth.routes";
+import userRouter from "./routes/user.routes";
 import cookieParser from "cookie-parser";
 
 config();
@@ -13,6 +14,7 @@ app.use(cookieParser());
 
 app.get("/", (_req, res) => res.send("Hello, world"));
 app.use("/auth", authRouter);
+app.use("/users", userRouter);
 
 app.use(errorHandlerMiddleware);
 
