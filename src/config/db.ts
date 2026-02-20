@@ -1,0 +1,17 @@
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient({
+  log: ["query", "error", "warn"],
+});
+
+const connectDB = async (): Promise<void> => {
+  try {
+    await prisma.$connect();
+    console.log("DB Connected via Prisma");
+  } catch (err) {
+    console.error("Database connection error: ", err);
+    process.exit(1);
+  }
+};
+
+export { prisma, connectDB };

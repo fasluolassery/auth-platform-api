@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import tseslint, { parser } from "typescript-eslint";
 import prettier from "eslint-config-prettier";
+import prettierPlugin from "eslint-plugin-prettier";
 
 export default [
   js.configs.recommended,
@@ -16,6 +17,7 @@ export default [
     },
     plugins: {
       "@typescript-eslint": tseslint.plugin,
+      prettier: prettierPlugin,
     },
     rules: {
       "@typescript-eslint/no-unused-vars": ["error"],
@@ -23,10 +25,11 @@ export default [
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-explicit-any": "warn",
       "no-console": ["warn", { allow: ["warn", "error"] }],
+      "prettier/prettier": ["error"],
     },
   },
   prettier,
   {
-    ignores: ["dist", "node_modules", "eslint.config.mjs"],
+    ignores: ["dist", "node_modules", "eslint.config.mjs", "prisma.config.ts"],
   },
 ];
