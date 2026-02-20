@@ -10,11 +10,7 @@ interface RefreshRequest extends Request {
 }
 
 export class AuthController {
-  private _authService: AuthService;
-
-  constructor() {
-    this._authService = new AuthService();
-  }
+  private _authService = new AuthService();
 
   register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     const parsed = signupSchema.safeParse(req.body);
