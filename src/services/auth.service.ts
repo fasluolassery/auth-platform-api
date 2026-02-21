@@ -1,26 +1,28 @@
 import { ConflictError, UnauthorizedError } from "../common/errors";
-import { prisma } from "../config/db.config";
 import type { LoginInput, SignupInput } from "../validators/auth.validator";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
+import type { UserRepository } from "../repositories/user.repository";
+import {
+  generateAccessToken,
+  generateRefreshToken,
+  verifyRefreshToken,
+} from "../utils/jwt-tokens.util";
+import { comparePassword, hashPassword } from "../utils/bcrypt.util";
 
 export class AuthService {
+  constructor(private _userRepository: UserRepository) {}
+
   async register(data: SignupInput) {
     const { email, password, name } = data;
 
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
+    const existingUser = await this._userRepository.findByEmail(email);
 
     if (existingUser) throw new ConflictError("User already exists");
-    const hashedPass = await bcrypt.hash(password, 12);
+    const hashedPass = await hashPassword(password);
 
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        password: hashedPass,
-      },
+    const user = await this._userRepository.createUser({
+      name,
+      email,
+      password: hashedPass,
     });
 
     return {
@@ -34,25 +36,18 @@ export class AuthService {
   async login(data: LoginInput) {
     const { email, password } = data;
 
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
-
+    const user = await this._userRepository.findByEmail(email);
     if (!user) throw new UnauthorizedError("Invalid credentials");
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const isPasswordValid = await comparePassword(password, user.password);
+
     if (!isPasswordValid) throw new UnauthorizedError("Invalid credentials");
     if (user.isBlocked) throw new UnauthorizedError("Account is blocked");
 
     const { id, role, name } = user;
 
-    const accessToken = jwt.sign({ userId: id, role }, "hello-world-by-fasluolassery", {
-      expiresIn: "15m",
-    });
-
-    const refreshToken = jwt.sign({ userId: id, role }, "hello-world-2-by-fasluolassery", {
-      expiresIn: "7d",
-    });
+    const accessToken = generateAccessToken({ id, role });
+    const refreshToken = generateRefreshToken({ id, role });
 
     return {
       accessToken,
@@ -66,33 +61,17 @@ export class AuthService {
     };
   }
 
-  refreshAccessToken(refreshToken: string | undefined) {
+  async refreshAccessToken(refreshToken: string | undefined) {
     if (!refreshToken) throw new UnauthorizedError("Refresh token missing");
 
-    let decoded;
+    const decoded = verifyRefreshToken(refreshToken);
+    const { role, id } = decoded;
 
-    try {
-      decoded = jwt.verify(refreshToken, "hello-world-2-by-fasluolassery") as {
-        userId: string;
-        role: string;
-      };
-    } catch {
-      throw new UnauthorizedError("Invalid refresh token");
-    }
+    const user = await this._userRepository.findById(id);
+    if (!user) throw new UnauthorizedError("User no longer exists");
+    if (user.isBlocked) throw new UnauthorizedError("Account is blocked");
 
-    const { role, userId } = decoded;
-
-    const newAccessToken = jwt.sign(
-      {
-        userId,
-        role,
-      },
-      "hello-world-by-fasluolassery",
-      {
-        expiresIn: "15m",
-      },
-    );
-
+    const newAccessToken = generateAccessToken({ id, role });
     return { accessToken: newAccessToken };
   }
 }
