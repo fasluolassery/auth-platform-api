@@ -47,11 +47,11 @@ export class AuthService {
     const { id, role, name } = user;
 
     const accessToken = jwt.sign({ userId: id, role }, "hello-world-by-fasluolassery", {
-      expiresIn: "30s",
+      expiresIn: "15m",
     });
 
     const refreshToken = jwt.sign({ userId: id, role }, "hello-world-2-by-fasluolassery", {
-      expiresIn: "30m",
+      expiresIn: "7d",
     });
 
     return {
@@ -89,7 +89,7 @@ export class AuthService {
       },
       "hello-world-by-fasluolassery",
       {
-        expiresIn: "30s",
+        expiresIn: "15m",
       },
     );
 
