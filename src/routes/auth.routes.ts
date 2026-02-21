@@ -1,12 +1,14 @@
 import { Router } from "express";
-import { AuthController } from "../controllers/auth.controller";
+import expressAsyncHandler from "express-async-handler";
+import { validate } from "../middlewares/validate.middleware";
+import { signupSchema } from "../validators/auth.validator";
+import { authController } from "../config/container";
 
 const router = Router();
-const authController = new AuthController();
 
-router.post("/signup", authController.register);
-router.post("/login", authController.login);
-router.post("/logout", authController.logout);
-router.post("/refresh-token", authController.refresh);
+router.post("/signup", validate(signupSchema), expressAsyncHandler(authController.register));
+router.post("/login", expressAsyncHandler(authController.login));
+router.post("/logout", expressAsyncHandler(authController.logout));
+router.post("/refresh-token", expressAsyncHandler(authController.refresh));
 
 export default router;

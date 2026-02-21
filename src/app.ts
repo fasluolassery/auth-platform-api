@@ -1,5 +1,5 @@
 import express from "express";
-import { config } from "dotenv";
+import { env } from "./config/env.config";
 import { connectDB } from "./config/db.config";
 import { errorHandlerMiddleware } from "./middlewares/error-handler.middleware";
 import cookieParser from "cookie-parser";
@@ -7,7 +7,6 @@ import authRouter from "./routes/auth.routes";
 import userRouter from "./routes/user.routes";
 import adminRouter from "./routes/admin.routes";
 
-config();
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -20,7 +19,7 @@ app.use("/admin", adminRouter);
 
 app.use(errorHandlerMiddleware);
 
-const PORT = 3000;
+const PORT = env.PORT;
 const startServer = async () => {
   await connectDB();
   app.listen(PORT, () => {
