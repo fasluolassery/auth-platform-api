@@ -25,12 +25,7 @@ export class AuthService {
       password: hashedPass,
     });
 
-    return {
-      id: user.id,
-      name: user.name,
-      email: user.email,
-      role: user.role,
-    };
+    return { email: user.email };
   }
 
   async login(data: LoginInput) {
@@ -44,7 +39,7 @@ export class AuthService {
     if (!isPasswordValid) throw new UnauthorizedError("Invalid credentials");
     if (user.isBlocked) throw new UnauthorizedError("Account is blocked");
 
-    const { id, role, name } = user;
+    const { id, role, name, isBlocked, createdAt } = user;
 
     const accessToken = generateAccessToken({ id, role });
     const refreshToken = generateRefreshToken({ id, role });
@@ -57,6 +52,8 @@ export class AuthService {
         name,
         email: user.email,
         role,
+        isBlocked,
+        createdAt,
       },
     };
   }
