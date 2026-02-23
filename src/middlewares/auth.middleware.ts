@@ -1,12 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
 import { UnauthorizedError } from "../common/errors";
 import { prisma } from "../config/db.config";
-
-interface JwtPayload {
-  userId: string;
-  role: "USER" | "ADMIN";
-}
+import { verifyAccessToken } from "../utils/jwt-tokens.util";
 
 export const authMiddleware = async (req: Request, _res: Response, next: NextFunction) => {
   try {
@@ -18,11 +13,11 @@ export const authMiddleware = async (req: Request, _res: Response, next: NextFun
     const token = authHeader.split(" ")[1];
     if (!token) throw new UnauthorizedError("Access token missing");
 
-    const payload = jwt.verify(token, "hello-world-by-fasluolassery") as JwtPayload;
-    const { role, userId } = payload;
+    const payload = verifyAccessToken(token);
+    const { role, id } = payload;
 
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { id },
     });
 
     if (user?.isBlocked) {
@@ -30,7 +25,7 @@ export const authMiddleware = async (req: Request, _res: Response, next: NextFun
     }
 
     req.user = {
-      userId,
+      userId: id,
       role,
     };
 
